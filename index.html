@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>個人高效儀表板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        palette: {
+                            taupe: '#B3A48C',
+                            'taupe-light': '#D8CFB8',
+                            'taupe-dark': '#8E7E66',
+                            peach: '#FFD99B',
+                            'peach-light': '#FFF3DD',
+                            'peach-dark': '#E5B76E',
+                            steel: '#7594B3',
+                            'steel-light': '#9CB5D1',
+                            'steel-dark': '#506D8C',
+                            ice: '#C8E4FF',
+                            'ice-light': '#EEF6FF',
+                            'ice-dark': '#93C4F5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(107, 114, 128, 0.7);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-[#f4f8fd] via-palette-ice-light/60 to-[#fbf8f3] dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-800 dark:text-slate-100 min-h-screen p-3 md:p-6 transition-colors duration-300">
+
+    <div class="max-w-7xl mx-auto space-y-5">
+        
+        <!-- Header Section -->
+        <header class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md p-4 md:p-6 rounded-2xl shadow-sm border border-palette-ice-dark/30 dark:border-slate-800">
+            <div class="flex items-center justify-between md:justify-start gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-palette-steel to-palette-ice-dark flex items-center justify-center text-white shadow-md shadow-palette-steel/20">
+                        <i class="fa-solid font-bold fa-gauge-high text-xl"></i>
+                    </div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold bg-gradient-to-r from-palette-steel-dark via-palette-steel to-palette-taupe dark:from-palette-ice dark:via-palette-peach dark:to-palette-taupe-light bg-clip-text text-transparent">
+                        個人高效儀表板
+                    </h1>
+                </div>
+                
+                <!-- Theme Switch Button for Mobile -->
+                <button id="themeToggleMobile" onclick="toggleTheme()" class="md:hidden p-2.5 rounded-xl bg-palette-ice-light dark:bg-slate-800 text-slate-600 dark:text-palette-peach hover:bg-palette-ice/50 dark:hover:bg-slate-700 transition">
+                    <i class="fa-solid fa-sun dark:hidden text-palette-peach-dark text-lg"></i>
+                    <i class="fa-solid fa-moon hidden dark:inline text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Taiwan Time Box & Desktop Theme Switch -->
+            <div class="flex items-center gap-3 flex-wrap md:flex-nowrap justify-between md:justify-end">
+                <div class="bg-palette-ice-light/80 dark:bg-slate-800/80 border border-palette-ice/60 dark:border-slate-700 rounded-xl px-4 py-2 flex items-center gap-3 shadow-inner text-slate-800 dark:text-palette-ice font-medium">
+                    <i class="fa-solid fa-clock text-palette-steel dark:text-palette-ice text-lg animate-pulse"></i>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                        <span id="twDate" class="text-xs md:text-sm font-semibold tracking-wide">載入中...</span>
+                        <span id="twTime" class="text-sm md:text-base font-bold font-mono text-palette-steel-dark dark:text-palette-peach">00:00:00</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Theme Switcher Button -->
+                <button id="themeToggle" onclick="toggleTheme()" class="hidden md:flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-palette-ice-light dark:bg-slate-800 text-slate-700 dark:text-palette-peach hover:bg-palette-ice/50 dark:hover:bg-slate-700 transition border border-palette-ice dark:border-slate-700">
+                    <i class="fa-solid fa-sun text-palette-peach-dark dark:hidden text-lg"></i>
+                    <i class="fa-solid fa-moon hidden dark:inline text-lg"></i>
+                    <span class="text-xs font-semibold dark:hidden">切換暗色</span>
+                    <span class="text-xs font-semibold hidden dark:inline">切換亮色</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 當地一周天氣預報 Section -->
+        <section class="bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-palette-ice-dark/20 dark:border-slate-800 rounded-2xl p-4 md:p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-palette-ice-light dark:bg-slate-800 flex items-center justify-center text-palette-steel dark:text-palette-ice">
+                        <i class="fa-solid fa-cloud-sun text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base md:text-lg font-bold text-slate-800 dark:text-palette-ice flex items-center gap-2">
+                            當地一周天氣預報
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400" id="weatherSubtitle">即時氣象與未來 7 天預測</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 self-stretch sm:self-auto">
+                    <select id="weatherLocationSelect" onchange="fetchWeatherData()" class="px-3 py-1.5 rounded-xl border border-palette-ice/80 dark:border-slate-700 bg-palette-ice-light/50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-palette-steel cursor-pointer">
+                        <option value="25.012,121.465,新北市">新北市 (板橋)</option>
+                        <option value="25.038,121.564,臺北市">臺北市</option>
+                        <option value="24.147,120.673,臺中市">臺中市</option>
+                        <option value="22.627,120.301,高雄市">高雄市</option>
+                        <option value="22.999,120.226,臺南市">臺南市</option>
+                        <option value="24.813,120.967,新竹市">新竹市</option>
+                        <option value="23.975,121.604,花蓮縣">花蓮縣</option>
+                    </select>
+                    <button onclick="fetchWeatherData()" title="更新天氣" class="p-2 rounded-xl bg-palette-ice-light dark:bg-slate-800 text-palette-steel hover:bg-palette-ice dark:hover:bg-slate-700 transition">
+                        <i id="weatherRefreshIcon" class="fa-solid fa-arrows-rotate text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="weatherCardsContainer" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+                <div class="col-span-full py-8 text-center text-xs text-slate-400">天氣資訊載入中...</div>
+            </div>
+        </section>
+
+        <!-- Grid Section: Pomodoro Timer & Usage Logs -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            
+            <!-- 左欄：番茄鐘 & YouTube 專注音樂播放器 -->
+            <div class="lg:col-span-5 space-y-5 flex flex-col">
+                <!-- 番茄鐘 -->
+                <section class="bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-palette-ice-dark/20 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between flex-1">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-base md:text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-palette-ice">
+                            <i class="fa-solid fa-stopwatch text-palette-steel"></i> 番茄鐘
+                        </h2>
+                        <button onclick="openPomoSettingsModal()" class="text-xs text-slate-500 hover:text-palette-steel dark:hover:text-palette-ice transition flex items-center gap-1 bg-palette-ice-light dark:bg-slate-800 px-2.5 py-1 rounded-md">
+                            <i class="fa-solid fa-gear"></i> 設定
+                        </button>
+                    </div>
+
+                    <div class="flex bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl mb-5 text-xs md:text-sm font-medium">
+                        <button id="pomoModeWork" onclick="setPomoMode('work')" class="flex-1 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-palette-steel-dark dark:text-palette-ice font-semibold shadow-sm transition">專注</button>
+                        <button id="pomoModeShort" onclick="setPomoMode('short')" class="flex-1 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">短休息</button>
+                        <button id="pomoModeLong" onclick="setPomoMode('long')" class="flex-1 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">長休息</button>
+                    </div>
+
+                    <div class="mb-5">
+                        <input type="text" id="pomoTaskInput" placeholder="這段時間要做些什麼？(選填)" class="w-full text-xs md:text-sm px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-palette-steel">
+                    </div>
+
+                    <div class="flex flex-col items-center justify-center my-2">
+                        <div class="relative w-44 h-44 md:w-52 md:h-52 flex items-center justify-center">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle cx="50%" cy="50%" r="42%" stroke-width="8" class="stroke-slate-100 dark:stroke-slate-800" fill="transparent" />
+                                <circle id="pomoProgressCircle" cx="50%" cy="50%" r="42%" stroke-width="8" 
+                                    class="stroke-palette-steel dark:stroke-palette-ice transition-all duration-300" 
+                                    fill="transparent" 
+                                    stroke-dasharray="500" 
+                                    stroke-dashoffset="0" 
+                                    stroke-linecap="round"/>
+                            </svg>
+                            <div class="absolute text-center flex flex-col items-center">
+                                <span id="pomoDisplay" class="text-4xl md:text-5xl font-black font-mono tracking-tight text-slate-800 dark:text-slate-100">25:00</span>
+                                <span id="pomoStateLabel" class="text-xs md:text-sm font-semibold text-palette-steel-dark dark:text-palette-ice mt-1">專注模式</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4 mt-4">
+                    <div class="flex items-center justify-center gap-3">
+                        <button id="pomoStartBtn" onclick="togglePomoTimer()" class="w-28 py-2.5 rounded-xl bg-palette-steel hover:bg-palette-steel-dark text-white font-bold shadow-md shadow-palette-steel/20 transition flex items-center justify-center gap-2">
+                            <i id="pomoPlayIcon" class="fa-solid fa-play"></i> <span id="pomoStartText">開始</span>
+                        </button>
+                        <button onclick="resetPomoTimer()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-medium transition">
+                            <i class="fa-solid fa-rotate-left"></i> 重設
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <span>今日目標進度：<strong id="pomoTodayRounds" class="text-palette-steel dark:text-palette-ice">0</strong> / <span id="pomoTargetRounds">4</span> 番茄</span>
+                        <span>長休息間隔：<span id="pomoIntervalCount">4</span> 個</span>
+                    </div>
+                </div>
+                </section>
+
+                <!-- YouTube 專注音樂播放器 -->
+                <section class="bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-palette-ice-dark/20 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-base md:text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-palette-ice">
+                            <i class="fa-brands fa-youtube text-red-500"></i> BGM Channel 隨機播放器
+                        </h2>
+                        <a href="https://www.youtube.com/@bgmchannelbgm/videos" target="_blank" rel="noopener noreferrer" class="text-xs text-palette-steel hover:underline flex items-center gap-1">
+                            <span>@bgmchannelbgm</span> <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    </div>
+
+                    <div class="mb-3">
+                        <button onclick="playRandomBgmChannel()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-palette-steel to-palette-steel-dark hover:from-palette-steel-dark hover:to-palette-steel text-white font-bold text-xs md:text-sm shadow-md shadow-palette-steel/20 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-shuffle"></i>
+                            <span>🔀 隨機播放 BGM channel 影片</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3 text-xs scrollbar-thin">
+                        <button onclick="changeYtVideo('7ttx5U5k1SA', '10 p.m. - BGM channel', true)" class="px-2.5 py-1 rounded-lg bg-palette-ice-light/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-palette-ice dark:hover:bg-slate-700 whitespace-nowrap transition font-medium">☕ Cafe Jazz</button>
+                        <button onclick="changeYtVideo('67b-0U_V_QY', 'Cream Drip - BGM channel', true)" class="px-2.5 py-1 rounded-lg bg-palette-ice-light/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-palette-ice dark:hover:bg-slate-700 whitespace-nowrap transition font-medium">🍩 Chill Jazz</button>
+                        <button onclick="changeYtVideo('tZ78TuTVCtU', 'Starry Time - BGM channel', true)" class="px-2.5 py-1 rounded-lg bg-palette-ice-light/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-palette-ice dark:hover:bg-slate-700 whitespace-nowrap transition font-medium">🎹 舒緩鋼琴</button>
+                        <button onclick="changeYtVideo('6ZcloDYd6wQ', 'One Touch - BGM channel', true)" class="px-2.5 py-1 rounded-lg bg-palette-ice-light/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-palette-ice dark:hover:bg-slate-700 whitespace-nowrap transition font-medium">🎷 Relaxing BGM</button>
+                        <button onclick="changeYtVideo('fKSyaYiX14U', 'Crisp Evening - BGM channel', true)" class="px-2.5 py-1 rounded-lg bg-palette-ice-light/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-palette-ice dark:hover:bg-slate-700 whitespace-nowrap transition font-medium">🌙 Night Cafe</button>
+                    </div>
+
+                    <div class="mb-2 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between px-1">
+                        <span>目前播放：<strong id="ytCurrentTitle" class="text-slate-700 dark:text-slate-200">BGM channel 隨機精選</strong></span>
+                        <span class="text-palette-steel font-mono">@bgmchannelbgm</span>
+                    </div>
+
+                    <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900 shadow-inner border border-slate-200 dark:border-slate-800">
+                        <iframe id="ytPlayerIframe" class="absolute top-0 left-0 w-full h-full" src="https://www.youtube-nocookie.com/embed/7ttx5U5k1SA?enablejsapi=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                    </div>
+
+                    <div class="mt-3 flex gap-2">
+                        <input type="text" id="ytUrlInput" placeholder="貼上 BGM channel 影片網址或 ID..." class="flex-1 text-xs px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-palette-steel">
+                        <button onclick="loadCustomYtUrl()" class="px-3.5 py-2 bg-palette-steel hover:bg-palette-steel-dark text-white text-xs font-semibold rounded-xl transition shadow-sm">載入</button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 當天番茄鐘使用紀錄 -->
+            <section class="lg:col-span-7 bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-palette-ice-dark/20 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-base md:text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-palette-ice">
+                            <i class="fa-solid fa-chart-pie text-palette-steel"></i> 當天番茄鐘使用紀錄
+                        </h2>
+                        <button onclick="clearTodayPomoLogs()" class="text-xs text-red-500 hover:text-red-600 dark:hover:text-red-400 transition">
+                            <i class="fa-solid fa-trash-can"></i> 清除紀錄
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div class="bg-palette-peach-light/60 dark:bg-slate-800/90 p-3.5 rounded-xl border border-palette-peach/50 dark:border-slate-700">
+                            <span class="text-xs text-slate-600 dark:text-slate-400 block mb-0.5">今日完成番茄數</span>
+                            <div class="text-xl md:text-2xl font-black text-palette-taupe-dark dark:text-palette-peach flex items-baseline gap-1">
+                                <span id="statCompletedCount">0</span> <span class="text-xs font-normal">個</span>
+                            </div>
+                        </div>
+                        <div class="bg-palette-ice-light/80 dark:bg-slate-800/90 p-3.5 rounded-xl border border-palette-ice/80 dark:border-slate-700">
+                            <span class="text-xs text-slate-600 dark:text-slate-400 block mb-0.5">累積專注時間</span>
+                            <div class="text-xl md:text-2xl font-black text-palette-steel-dark dark:text-palette-ice flex items-baseline gap-1">
+                                <span id="statFocusMinutes">0</span> <span class="text-xs font-normal">分鐘</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 max-h-64 overflow-y-auto pr-1" id="pomoLogList">
+                        <!-- Logs rendered dynamically -->
+                    </div>
+                </div>
+
+                <div class="text-xs text-slate-400 text-center pt-3 mt-2 border-t border-slate-100 dark:border-slate-800">
+                    提示：每次完成專注番茄鐘將自動記錄於此
+                </div>
+            </section>
+        </div>
+
+        <!-- To do list Section -->
+        <section class="bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-palette-ice-dark/20 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3 flex-wrap">
+                    <h2 class="text-base md:text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-palette-ice">
+                        <i class="fa-solid fa-list-check text-palette-steel"></i> To do list
+                    </h2>
+                    <span id="todoProgressBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-palette-ice-light dark:bg-slate-800 text-palette-steel-dark dark:text-palette-ice font-semibold">
+                        進度: 0%
+                    </span>
+                    <button onclick="openGasModal()" id="gasSyncStatusBtn" class="text-xs px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5 border border-slate-200 dark:border-slate-700">
+                        <i class="fa-solid fa-file-excel text-emerald-600 dark:text-emerald-400"></i>
+                        <span id="gasStatusText">連結 Google 試算表</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-medium self-start sm:self-auto">
+                    <button id="filterAll" onclick="setTodoFilter('all')" class="px-3 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 shadow-sm font-bold">全部</button>
+                    <button id="filterActive" onclick="setTodoFilter('active')" class="px-3 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 font-medium">未完成</button>
+                    <button id="filterCompleted" onclick="setTodoFilter('completed')" class="px-3 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 font-medium">已完成</button>
+                </div>
+            </div>
+
+            <!-- Add Todo Form -->
+            <form id="addTodoForm" onsubmit="handleAddTodo(event)" class="flex flex-col md:flex-row flex-wrap lg:flex-nowrap gap-2.5 mb-4">
+                <input type="text" id="todoInput" placeholder="新增待辦事項..." required class="flex-1 min-w-[180px] px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-palette-steel">
+                
+                <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                    <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-500">
+                        <span class="whitespace-nowrap font-medium text-slate-600 dark:text-slate-400">起始:</span>
+                        <input type="date" id="todoStartDate" class="bg-transparent text-slate-800 dark:text-slate-100 text-xs focus:outline-none cursor-pointer">
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-500">
+                        <span class="whitespace-nowrap font-medium text-slate-600 dark:text-slate-400">截止:</span>
+                        <input type="date" id="todoDueDate" class="bg-transparent text-slate-800 dark:text-slate-100 text-xs focus:outline-none cursor-pointer">
+                    </div>
+                </div>
+
+                <select id="todoPriority" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-palette-steel">
+                    <option value="low">低優先級</option>
+                    <option value="medium" selected>中優先級</option>
+                    <option value="high">高優先級</option>
+                </select>
+                <button type="submit" class="px-5 py-2.5 bg-palette-steel hover:bg-palette-steel-dark text-white font-semibold rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-plus"></i> 新增
+                </button>
+            </form>
+
+            <div id="todoListContainer" class="space-y-2.5 min-h-[120px]">
+                <!-- Todos rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- 隨手便利貼 Section (Sticky Notes) -->
+        <section class="bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-palette-ice-dark/20 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="text-base md:text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-palette-ice">
+                        <i class="fa-solid fa-note-sticky text-amber-500"></i> 隨手便利貼
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">紀錄靈感與隨手筆記，支援同步至 Google 試算表</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openAddNoteModal()" class="text-xs md:text-sm bg-palette-steel hover:bg-palette-steel-dark text-white font-medium px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus text-xs"></i> 新增便利貼
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sticky Notes Container -->
+            <div id="stickyNotesContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- Sticky Notes rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- 健身計畫 Section -->
+        <section class="bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-palette-ice-dark/20 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="text-base md:text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-palette-ice">
+                        <i class="fa-solid fa-dumbbell text-palette-steel"></i> 健身計畫 (可以自行輸入)
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">紀錄今日訓練項目、重量與組數打卡</p>
+                </div>
+                <button onclick="openAddWorkoutModal()" class="text-xs md:text-sm bg-palette-steel hover:bg-palette-steel-dark text-white font-medium px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 self-start sm:self-auto">
+                    <i class="fa-solid fa-plus text-xs"></i> 新增健身項目
+                </button>
+            </div>
+
+            <div id="workoutContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Workout items rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- 常用連結 Section -->
+        <section class="bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-palette-ice-dark/20 dark:border-slate-800 rounded-2xl p-4 md:p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base md:text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-palette-ice">
+                    <i class="fa-solid fa-link text-palette-steel"></i> 常用連結 (可以自行輸入)
+                </h2>
+                <button onclick="openAddLinkModal()" class="text-xs md:text-sm bg-palette-steel hover:bg-palette-steel-dark text-white font-medium px-3 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus text-xs"></i> 新增連結
+                </button>
+            </div>
+            
+            <div id="quickLinksContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                <!-- Links will be rendered dynamically -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Modal: Add / Edit Sticky Note -->
+    <div id="addNoteModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-palette-ice-dark/30 dark:border-slate-800 shadow-xl">
+            <h3 id="noteModalTitle" class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-4">新增便利貼</h3>
+            <form onsubmit="handleSaveNote(event)" class="space-y-4">
+                <input type="hidden" id="noteEditId" value="">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">標題 (選填)</label>
+                    <input type="text" id="noteTitleInput" placeholder="便利貼標題..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:ring-2 focus:ring-palette-steel outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">內容</label>
+                    <textarea id="noteContentInput" rows="4" placeholder="輸入便利貼內容..." required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:ring-2 focus:ring-palette-steel outline-none resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">便利貼顏色</label>
+                    <div class="flex items-center gap-3 pt-1">
+                        <label class="cursor-pointer flex items-center gap-1">
+                            <input type="radio" name="noteColor" value="yellow" checked class="peer hidden">
+                            <span class="w-7 h-7 rounded-full bg-amber-100 border-2 border-amber-300 peer-checked:ring-2 peer-checked:ring-amber-500 inline-block"></span>
+                        </label>
+                        <label class="cursor-pointer flex items-center gap-1">
+                            <input type="radio" name="noteColor" value="pink" class="peer hidden">
+                            <span class="w-7 h-7 rounded-full bg-rose-100 border-2 border-rose-300 peer-checked:ring-2 peer-checked:ring-rose-500 inline-block"></span>
+                        </label>
+                        <label class="cursor-pointer flex items-center gap-1">
+                            <input type="radio" name="noteColor" value="green" class="peer hidden">
+                            <span class="w-7 h-7 rounded-full bg-emerald-100 border-2 border-emerald-300 peer-checked:ring-2 peer-checked:ring-emerald-500 inline-block"></span>
+                        </label>
+                        <label class="cursor-pointer flex items-center gap-1">
+                            <input type="radio" name="noteColor" value="blue" class="peer hidden">
+                            <span class="w-7 h-7 rounded-full bg-sky-100 border-2 border-sky-300 peer-checked:ring-2 peer-checked:ring-sky-500 inline-block"></span>
+                        </label>
+                        <label class="cursor-pointer flex items-center gap-1">
+                            <input type="radio" name="noteColor" value="gray" class="peer hidden">
+                            <span class="w-7 h-7 rounded-full bg-slate-200 border-2 border-slate-400 peer-checked:ring-2 peer-checked:ring-slate-600 inline-block"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddNoteModal()" class="px-4 py-2 rounded-xl text-slate-600 dark:text-slate-400 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">取消</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-palette-steel hover:bg-palette-steel-dark text-white text-sm font-semibold shadow-sm">儲存便利貼</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add Quick Link -->
+    <div id="addLinkModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-palette-ice-dark/30 dark:border-slate-800 shadow-xl">
+            <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-4">新增常用連結</h3>
+            <form onsubmit="handleSaveLink(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">網站名稱</label>
+                    <input type="text" id="linkTitleInput" placeholder="例如：Google / Notion" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:ring-2 focus:ring-palette-steel outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">網址 (URL)</label>
+                    <input type="url" id="linkUrlInput" placeholder="https://..." required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:ring-2 focus:ring-palette-steel outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">圖示/Emoji (選填)</label>
+                    <input type="text" id="linkIconInput" placeholder="🔍 / 📝 / 💡" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:ring-2 focus:ring-palette-steel outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddLinkModal()" class="px-4 py-2 rounded-xl text-slate-600 dark:text-slate-400 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">取消</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-palette-steel hover:bg-palette-steel-dark text-white text-sm font-semibold shadow-sm">儲存連結</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Pomodoro Settings -->
+    <div id="pomoSettingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-palette-ice-dark/30 dark:border-slate-800 shadow-xl">
+            <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-4">番茄鐘設定</h3>
+            <form onsubmit="handleSavePomoSettings(event)" class="space-y-4">
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">專注時間(分)</label>
+                        <input type="number" id="settingWorkMin" min="1" max="120" value="25" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:ring-2 focus:ring-palette-steel outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">短休息(分)</label>
+                        <input type="number" id="settingShortMin" min="1" max="60" value="5" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:ring-2 focus:ring-palette-steel outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">長休息(分)</label>
+                        <input type="number" id="settingLongMin" min="1" max="60" value="15" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:ring-2 focus:ring-palette-steel outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">今日目標番茄個數</label>
+                    <input type="number" id="settingTargetRounds" min="1" max="20" value="4" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:ring-2 focus:ring-palette-steel outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closePomoSettingsModal()" class="px-4 py-2 rounded-xl text-slate-600 dark:text-slate-400 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">取消</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-palette-steel hover:bg-palette-steel-dark text-white text-sm font-semibold shadow-sm">套用設定</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add Workout -->
+    <div id="addWorkoutModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-palette-ice-dark/30 dark:border-slate-800 shadow-xl">
+            <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-4">新增健身項目</h3>
+            <form onsubmit="handleSaveWorkout(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">運動名稱</label>
+                    <input type="text" id="workoutNameInput" placeholder="例如：啞鈴臥推 / 慢跑" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:ring-2 focus:ring-palette-steel outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">目標組數</label>
+                        <input type="number" id="workoutSetsInput" min="1" max="20" value="4" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:ring-2 focus:ring-palette-steel outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">每組次數 / 時間</label>
+                        <input type="text" id="workoutRepsInput" placeholder="例如：12次 或 60秒" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:ring-2 focus:ring-palette-steel outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">備註說明 (選填)</label>
+                    <input type="text" id="workoutNoteInput" placeholder="例如：使用 15kg 啞鈴" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:ring-2 focus:ring-palette-steel outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddWorkoutModal()" class="px-4 py-2 rounded-xl text-slate-600 dark:text-slate-400 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">取消</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-palette-steel hover:bg-palette-steel-dark text-white text-sm font-semibold shadow-sm">儲存項目</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Google Sheets Sync Settings -->
+    <div id="gasModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 border border-palette-ice-dark/30 dark:border-slate-800 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                    <i class="fa-solid fa-file-excel text-emerald-600"></i> Google 試算表同步設定
+                </h3>
+                <button onclick="closeGasModal()" class="text-slate-400 hover:text-slate-600 text-sm">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                        Google Apps Script Web App 部署網址 (URL)
+                    </label>
+                    <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs focus:ring-2 focus:ring-palette-steel outline-none">
+                    <p class="text-[11px] text-slate-400 mt-1">
+                        提示：請貼上「網頁應用程式」部署後產生的 API 網址。
+                    </p>
+                </div>
+
+                <div class="p-3 bg-palette-ice-light/60 dark:bg-slate-800/80 rounded-xl border border-palette-ice dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 space-y-1">
+                    <span class="font-bold block text-palette-steel-dark dark:text-palette-ice mb-1">📊 試算表自動建立分頁：</span>
+                    <ul class="list-disc list-inside text-[11px] space-y-0.5 text-slate-500 dark:text-slate-400">
+                        <li>分頁 1：<strong>待辦事項</strong> (起始日, 截止日, 優先級, 代辦事項...)</li>
+                        <li>分頁 2：<strong>隨手便利貼</strong> (標題, 內容, 顏色, 更新時間...)</li>
+                    </ul>
+                </div>
+
+                <div id="gasStatusMessage" class="hidden p-3 rounded-xl text-xs text-center font-medium"></div>
+
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                    <button onclick="syncFromGas()" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-cloud-arrow-down text-palette-steel"></i> 從試算表下載
+                    </button>
+                    <button onclick="syncToGas()" class="py-2.5 px-3 rounded-xl bg-palette-steel hover:bg-palette-steel-dark text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-sm">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> 上傳覆蓋試算表
+                    </button>
+                </div>
+
+                <div class="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <button onclick="saveGasUrl()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                        儲存 URL 設定
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // BGM Channel (@bgmchannelbgm) Curated Video List
+        const BGM_CHANNEL_VIDEOS = [
+            { id: '7ttx5U5k1SA', title: '10 p.m. - Relaxing Cafe Jazz' },
+            { id: '6ZcloDYd6wQ', title: 'One Touch - Soft Background Music' },
+            { id: '67b-0U_V_QY', title: 'Cream Drip - Cozy Chill Music' },
+            { id: 'tZ78TuTVCtU', title: 'Starry Time - Deep Focus Piano' },
+            { id: 'v97KYctKOvI', title: 'Next Page - Gentle Acoustic BGM' },
+            { id: 'AkhS0BVOkGU', title: 'White Christmas - Acoustic Guitar' },
+            { id: 'fKSyaYiX14U', title: 'Crisp Evening - Calm Night Jazz' },
+            { id: 'jfKfPfyJRdk', title: 'Relaxing Lofi Beats for Work' },
+            { id: '1ZYbU87nA28', title: 'Soothing Piano BGM for Study' },
+            { id: 'Dx5qFacd33E', title: 'European Cafe Jazz & Coffee BGM' }
+        ];
+
+        let currentBgmIndex = -1;
+
+        const DEFAULT_LINKS = [
+            { id: '1', title: 'Google', url: 'https://www.google.com', icon: '🔍' },
+            { id: '2', title: 'YouTube', url: 'https://www.youtube.com', icon: '▶️' },
+            { id: '3', title: 'ChatGPT', url: 'https://chatgpt.com', icon: '🤖' },
+            { id: '4', title: 'GitHub', url: 'https://github.com', icon: '💻' },
+            { id: '5', title: 'Notion', url: 'https://www.notion.so', icon: '📝' }
+        ];
+
+        const getTodayString = () => {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        };
+
+        const DEFAULT_TODOS = [
+            { id: '1', title: '完成今天第 1 個番茄鐘專注任務', completed: false, priority: 'high', startDate: getTodayString(), dueDate: getTodayString() },
+            { id: '2', title: '進行 30 分鐘健身計畫', completed: false, priority: 'medium', startDate: getTodayString(), dueDate: '' },
+            { id: '3', title: '整理今日工作與學習筆記', completed: false, priority: 'low', startDate: getTodayString(), dueDate: '' }
+        ];
+
+        const DEFAULT_NOTES = [
+            { id: '1', title: '💡 靈感筆記', content: '記得在今晚完成專案設計稿，並審視明天的會議流程。', color: 'yellow', updatedAt: getTodayString() },
+            { id: '2', title: '🛒 購物清單', content: '1. 燕麥奶 2. 高蛋白粉 3. 全麥吐司', color: 'pink', updatedAt: getTodayString() }
+        ];
+
+        const DEFAULT_WORKOUTS = [
+            { id: '1', name: '俯臥撐 / Push-ups', sets: 4, reps: '15次', note: '徒手胸肌訓練', completedSets: 0 },
+            { id: '2', name: '深蹲 / Squats', sets: 4, reps: '20次', note: '徒手腿部訓練', completedSets: 0 },
+            { id: '3', name: '平板支撐 / Plank', sets: 3, reps: '60秒', note: '核心肌群訓練', completedSets: 0 }
+        ];
+
+        // Global State
+        let DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbweUumxDX50mmuqGsjdjstzdbnY9xtfWmeIpi_ka5oOhNzDmqmqQr1db5WhmyRUXD9bew/exec';
+
+        let state = {
+            theme: localStorage.getItem('dash_theme') || 'light',
+            links: JSON.parse(localStorage.getItem('dash_links')) || DEFAULT_LINKS,
+            todos: JSON.parse(localStorage.getItem('dash_todos')) || DEFAULT_TODOS,
+            notes: JSON.parse(localStorage.getItem('dash_notes')) || DEFAULT_NOTES,
+            todoFilter: 'all',
+            workouts: JSON.parse(localStorage.getItem('dash_workouts')) || DEFAULT_WORKOUTS,
+            pomoLogs: JSON.parse(localStorage.getItem('dash_pomo_logs')) || [],
+            gasUrl: localStorage.getItem('dash_gas_url') || DEFAULT_GAS_URL,
+            pomoSettings: JSON.parse(localStorage.getItem('dash_pomo_settings')) || {
+                workMin: 25,
+                shortMin: 5,
+                longMin: 15,
+                targetRounds: 4
+            }
+        };
+
+        if (!localStorage.getItem('dash_gas_url')) {
+            localStorage.setItem('dash_gas_url', DEFAULT_GAS_URL);
+        }
+
+        let pomoTimer = null;
+        let pomoMode = 'work';
+        let pomoSecondsLeft = 25 * 60;
+        let isPomoRunning = false;
+
+        function applyTheme() {
+            if (state.theme === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.remove('light');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.add('light');
+            }
+        }
+
+        function toggleTheme() {
+            state.theme = state.theme === 'light' ? 'dark' : 'light';
+            localStorage.setItem('dash_theme', state.theme);
+            applyTheme();
+        }
+
+        function updateTaiwanClock() {
+            const now = new Date();
+            const optionsDate = { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' };
+            const optionsTime = { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            
+            document.getElementById('twDate').innerText = now.toLocaleDateString('zh-TW', optionsDate);
+            document.getElementById('twTime').innerText = now.toLocaleTimeString('zh-TW', optionsTime);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        async function fetchWeatherData() {
+            const select = document.getElementById('weatherLocationSelect');
+            if (!select) return;
+            const [lat, lon, cityName] = select.value.split(',');
+            const container = document.getElementById('weatherCardsContainer');
+            const refreshIcon = document.getElementById('weatherRefreshIcon');
+            
+            if (refreshIcon) refreshIcon.classList.add('animate-spin');
+            
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei`;
+                const res = await fetch(url);
+                const data = await res.json();
+                
+                if (!data.daily) throw new Error('Invalid weather data');
+                
+                container.innerHTML = '';
+                const days = data.daily.time;
+                const maxTemps = data.daily.temperature_2m_max;
+                const minTemps = data.daily.temperature_2m_min;
+                const weatherCodes = data.daily.weathercode;
+                const rainProbs = data.daily.precipitation_probability_max;
+                
+                const weekDays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+                
+                days.forEach((dateStr, idx) => {
+                    const dateObj = new Date(dateStr);
+                    const dayName = idx === 0 ? '今天' : weekDays[dateObj.getDay()];
+                    const monthDay = `${dateObj.getMonth() + 1}/${dateObj.getDate()}`;
+                    const code = weatherCodes[idx];
+                    const maxT = Math.round(maxTemps[idx]);
+                    const minT = Math.round(minTemps[idx]);
+                    const rain = rainProbs[idx] !== undefined ? rainProbs[idx] : 0;
+                    
+                    let weatherIcon = 'fa-sun text-amber-500';
+                    if (code >= 1 && code <= 3) weatherIcon = 'fa-cloud-sun text-palette-steel';
+                    else if (code >= 45 && code <= 48) weatherIcon = 'fa-smog text-slate-400';
+                    else if (code >= 51) weatherIcon = 'fa-cloud-showers-heavy text-palette-steel-dark';
+                    
+                    container.innerHTML += `
+                        <div class="bg-palette-ice-light/50 dark:bg-slate-800/60 p-3 rounded-xl border border-palette-ice dark:border-slate-700/60 flex flex-col items-center justify-between text-center transition hover:border-palette-steel">
+                            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">${dayName}</span>
+                            <span class="text-[10px] text-slate-400 mb-1">${monthDay}</span>
+                            <i class="fa-solid ${weatherIcon} text-xl my-1.5"></i>
+                            <span class="text-xs font-semibold text-slate-800 dark:text-slate-100">${minT}° - ${maxT}°C</span>
+                            <span class="text-[10px] text-palette-steel dark:text-palette-ice mt-1 flex items-center gap-0.5">
+                                <i class="fa-solid fa-droplet text-[9px]"></i> ${rain}%
+                            </span>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('weatherSubtitle').innerText = `${cityName}即時氣象與未來 7 天預測`;
+            } catch (err) {
+                console.error('Weather error:', err);
+                container.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-red-400">天氣資訊載入失敗，請稍後重試</div>`;
+            } finally {
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+            }
+        }
+
+        function setPomoMode(mode) {
+            pomoMode = mode;
+            isPomoRunning = false;
+            clearInterval(pomoTimer);
+            
+            ['work', 'short', 'long'].forEach(m => {
+                const btn = document.getElementById(`pomoMode${m.charAt(0).toUpperCase() + m.slice(1)}`);
+                if (btn) {
+                    if (m === mode) {
+                        btn.className = 'flex-1 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-palette-steel-dark dark:text-palette-ice font-semibold shadow-sm transition';
+                    } else {
+                        btn.className = 'flex-1 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition';
+                    }
+                }
+            });
+            
+            let totalSec = 25 * 60;
+            if (mode === 'work') {
+                totalSec = state.pomoSettings.workMin * 60;
+                document.getElementById('pomoStateLabel').innerText = '專注模式';
+            } else if (mode === 'short') {
+                totalSec = state.pomoSettings.shortMin * 60;
+                document.getElementById('pomoStateLabel').innerText = '短暫休息';
+            } else if (mode === 'long') {
+                totalSec = state.pomoSettings.longMin * 60;
+                document.getElementById('pomoStateLabel').innerText = '長時休息';
+            }
+            
+            pomoSecondsLeft = totalSec;
+            updatePomoDisplay();
+            updatePomoProgress(1);
+            
+            const playIcon = document.getElementById('pomoPlayIcon');
+            const startText = document.getElementById('pomoStartText');
+            if (playIcon) playIcon.className = 'fa-solid fa-play';
+            if (startText) startText.innerText = '開始';
+        }
+
+        function updatePomoDisplay() {
+            const mins = Math.floor(pomoSecondsLeft / 60);
+            const secs = pomoSecondsLeft % 60;
+            document.getElementById('pomoDisplay').innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function updatePomoProgress(ratio) {
+            const circle = document.getElementById('pomoProgressCircle');
+            if (!circle) return;
+            const totalDash = 500;
+            circle.style.strokeDasharray = totalDash;
+            circle.style.strokeDashoffset = totalDash * (1 - ratio);
+        }
+
+        function togglePomoTimer() {
+            if (isPomoRunning) {
+                clearInterval(pomoTimer);
+                isPomoRunning = false;
+                document.getElementById('pomoPlayIcon').className = 'fa-solid fa-play';
+                document.getElementById('pomoStartText').innerText = '繼續';
+            } else {
+                isPomoRunning = true;
+                document.getElementById('pomoPlayIcon').className = 'fa-solid fa-pause';
+                document.getElementById('pomoStartText').innerText = '暫停';
+                
+                let totalSec = state.pomoSettings.workMin * 60;
+                if (pomoMode === 'short') totalSec = state.pomoSettings.shortMin * 60;
+                if (pomoMode === 'long') totalSec = state.pomoSettings.longMin * 60;
+                
+                pomoTimer = setInterval(() => {
+                    pomoSecondsLeft--;
+                    updatePomoDisplay();
+                    updatePomoProgress(pomoSecondsLeft / totalSec);
+                    
+                    if (pomoSecondsLeft <= 0) {
+                        clearInterval(pomoTimer);
+                        isPomoRunning = false;
+                        onPomoFinish();
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetPomoTimer() {
+            setPomoMode(pomoMode);
+        }
+
+        function onPomoFinish() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.8);
+            } catch(e) {}
+
+            const taskName = document.getElementById('pomoTaskInput').value.trim() || (pomoMode === 'work' ? '專注任務' : '休息時間');
+            
+            if (pomoMode === 'work') {
+                const newLog = {
+                    id: Date.now().toString(),
+                    time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }),
+                    duration: state.pomoSettings.workMin,
+                    task: taskName
+                };
+                state.pomoLogs.unshift(newLog);
+                localStorage.setItem('dash_pomo_logs', JSON.stringify(state.pomoLogs));
+                renderPomoLogs();
+            }
+
+            alert(`⏰ 時間到！[${document.getElementById('pomoStateLabel').innerText}] 已完成！`);
+            setPomoMode(pomoMode === 'work' ? 'short' : 'work');
+        }
+
+        function renderPomoLogs() {
+            const list = document.getElementById('pomoLogList');
+            document.getElementById('pomoTargetRounds').innerText = state.pomoSettings.targetRounds;
+            document.getElementById('pomoTodayRounds').innerText = state.pomoLogs.length;
+            document.getElementById('statCompletedCount').innerText = state.pomoLogs.length;
+
+            const totalMinutes = state.pomoLogs.reduce((acc, curr) => acc + (curr.duration || 25), 0);
+            document.getElementById('statFocusMinutes').innerText = totalMinutes;
+
+            if (state.pomoLogs.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">今天尚未有專注紀錄，開始第一個番茄鐘吧！</p>`;
+                return;
+            }
+
+            list.innerHTML = state.pomoLogs.map(log => `
+                <div class="flex items-center justify-between p-2.5 bg-palette-ice-light/40 dark:bg-slate-800/50 rounded-xl border border-palette-ice/40 dark:border-slate-700/50 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-palette-steel"></span>
+                        <span class="font-bold text-slate-700 dark:text-slate-200">${escapeHtml(log.task)}</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-slate-500">
+                        <span>⏱️ ${log.duration} 分鐘</span>
+                        <span class="font-mono text-[11px]">${log.time}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearTodayPomoLogs() {
+            state.pomoLogs = [];
+            localStorage.setItem('dash_pomo_logs', JSON.stringify(state.pomoLogs));
+            renderPomoLogs();
+        }
+
+        function openPomoSettingsModal() {
+            document.getElementById('settingWorkMin').value = state.pomoSettings.workMin;
+            document.getElementById('settingShortMin').value = state.pomoSettings.shortMin;
+            document.getElementById('settingLongMin').value = state.pomoSettings.longMin;
+            document.getElementById('settingTargetRounds').value = state.pomoSettings.targetRounds;
+            document.getElementById('pomoSettingsModal').classList.remove('hidden');
+            document.getElementById('pomoSettingsModal').classList.add('flex');
+        }
+
+        function closePomoSettingsModal() {
+            document.getElementById('pomoSettingsModal').classList.add('hidden');
+            document.getElementById('pomoSettingsModal').classList.remove('flex');
+        }
+
+        function handleSavePomoSettings(e) {
+            e.preventDefault();
+            state.pomoSettings.workMin = parseInt(document.getElementById('settingWorkMin').value) || 25;
+            state.pomoSettings.shortMin = parseInt(document.getElementById('settingShortMin').value) || 5;
+            state.pomoSettings.longMin = parseInt(document.getElementById('settingLongMin').value) || 15;
+            state.pomoSettings.targetRounds = parseInt(document.getElementById('settingTargetRounds').value) || 4;
+            
+            localStorage.setItem('dash_pomo_settings', JSON.stringify(state.pomoSettings));
+            closePomoSettingsModal();
+            setPomoMode(pomoMode);
+            renderPomoLogs();
+        }
+
+        function playRandomBgmChannel() {
+            let randomIndex = Math.floor(Math.random() * BGM_CHANNEL_VIDEOS.length);
+            if (randomIndex === currentBgmIndex && BGM_CHANNEL_VIDEOS.length > 1) {
+                randomIndex = (randomIndex + 1) % BGM_CHANNEL_VIDEOS.length;
+            }
+            currentBgmIndex = randomIndex;
+            const selected = BGM_CHANNEL_VIDEOS[randomIndex];
+            changeYtVideo(selected.id, selected.title, true);
+        }
+
+        function changeYtVideo(id, title, autoplay = false) {
+            const player = document.getElementById('ytPlayerIframe');
+            const titleEl = document.getElementById('ytCurrentTitle');
+            if (player) {
+                player.src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1${autoplay ? '&autoplay=1' : ''}`;
+            }
+            if (titleEl) {
+                titleEl.innerText = title;
+            }
+        }
+
+        function loadCustomYtUrl() {
+            const input = document.getElementById('ytUrlInput').value.trim();
+            if (!input) return;
+            let videoId = input;
+            if (input.includes('v=')) {
+                videoId = input.split('v=')[1].split('&')[0];
+            } else if (input.includes('youtu.be/')) {
+                videoId = input.split('youtu.be/')[1].split('?')[0];
+            }
+            changeYtVideo(videoId, '自訂音樂影片', true);
+            document.getElementById('ytUrlInput').value = '';
+        }
+
+        const NOTE_COLOR_MAP = {
+            yellow: 'bg-amber-100/90 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200',
+            pink: 'bg-rose-100/90 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200',
+            green: 'bg-emerald-100/90 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200',
+            blue: 'bg-sky-100/90 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-200',
+            gray: 'bg-slate-100/90 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200'
+        };
+
+        function renderNotes() {
+            const container = document.getElementById('stickyNotesContainer');
+            if (!container) return;
+
+            if (state.notes.length === 0) {
+                container.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400">目前沒有便利貼，點擊右上角新增一個吧！</div>`;
+                return;
+            }
+
+            container.innerHTML = state.notes.map(note => {
+                const colorClass = NOTE_COLOR_MAP[note.color] || NOTE_COLOR_MAP.yellow;
+                return `
+                    <div class="relative group p-4 rounded-2xl border ${colorClass} shadow-sm hover:shadow-md transition flex flex-col justify-between min-h-[140px]">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <h3 class="font-bold text-sm truncate flex-1">${escapeHtml(note.title || '無標題便利貼')}</h3>
+                                <div class="flex items-center gap-1 opacity-80 group-hover:opacity-100">
+                                    <button onclick="editNote('${note.id}')" class="p-1 hover:text-slate-900 dark:hover:text-white transition text-xs" title="編輯">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <button onclick="deleteNote('${note.id}')" class="p-1 hover:text-red-600 dark:hover:text-red-400 transition text-xs" title="刪除">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-xs whitespace-pre-wrap leading-relaxed opacity-90">${escapeHtml(note.content)}</p>
+                        </div>
+                        <div class="text-[10px] opacity-60 text-right mt-3 pt-2 border-t border-black/5 dark:border-white/5">
+                            ${note.updatedAt || ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openAddNoteModal() {
+            document.getElementById('noteEditId').value = '';
+            document.getElementById('noteModalTitle').innerText = '新增便利貼';
+            document.getElementById('noteTitleInput').value = '';
+            document.getElementById('noteContentInput').value = '';
+            
+            const radios = document.getElementsByName('noteColor');
+            if (radios.length > 0) radios[0].checked = true;
+
+            document.getElementById('addNoteModal').classList.remove('hidden');
+            document.getElementById('addNoteModal').classList.add('flex');
+        }
+
+        function closeAddNoteModal() {
+            document.getElementById('addNoteModal').classList.add('hidden');
+            document.getElementById('addNoteModal').classList.remove('flex');
+        }
+
+        function editNote(id) {
+            const note = state.notes.find(n => n.id === id);
+            if (!note) return;
+
+            document.getElementById('noteEditId').value = note.id;
+            document.getElementById('noteModalTitle').innerText = '編輯便利貼';
+            document.getElementById('noteTitleInput').value = note.title || '';
+            document.getElementById('noteContentInput').value = note.content || '';
+
+            const radios = document.getElementsByName('noteColor');
+            radios.forEach(r => {
+                r.checked = (r.value === (note.color || 'yellow'));
+            });
+
+            document.getElementById('addNoteModal').classList.remove('hidden');
+            document.getElementById('addNoteModal').classList.add('flex');
+        }
+
+        function handleSaveNote(e) {
+            e.preventDefault();
+            const editId = document.getElementById('noteEditId').value;
+            const title = document.getElementById('noteTitleInput').value.trim();
+            const content = document.getElementById('noteContentInput').value.trim();
+            
+            const radios = document.getElementsByName('noteColor');
+            let color = 'yellow';
+            radios.forEach(r => { if (r.checked) color = r.value; });
+
+            if (!content) return;
+
+            if (editId) {
+                // Update note
+                state.notes = state.notes.map(n => n.id === editId ? { ...n, title, content, color, updatedAt: getTodayString() } : n);
+            } else {
+                // Add new note
+                const newNote = {
+                    id: Date.now().toString(),
+                    title,
+                    content,
+                    color,
+                    updatedAt: getTodayString()
+                };
+                state.notes.unshift(newNote);
+            }
+
+            localStorage.setItem('dash_notes', JSON.stringify(state.notes));
+            renderNotes();
+            closeAddNoteModal();
+            triggerAutoGasSync();
+        }
+
+        function deleteNote(id) {
+            state.notes = state.notes.filter(n => n.id !== id);
+            localStorage.setItem('dash_notes', JSON.stringify(state.notes));
+            renderNotes();
+            triggerAutoGasSync();
+        }
+
+        function calculateCountdown(startDate, dueDate, completed) {
+            if (completed) {
+                return { text: '已完成', badgeClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' };
+            }
+            if (!dueDate) {
+                return { text: '進行中', badgeClass: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400' };
+            }
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const dDate = new Date(dueDate);
+            dDate.setHours(0, 0, 0, 0);
+            
+            const diffDays = Math.ceil((dDate - today) / (1000 * 60 * 60 * 24));
+            
+            if (diffDays > 0) {
+                return { text: `⏳ 倒數 ${diffDays} 天`, badgeClass: 'bg-palette-ice-light text-palette-steel-dark dark:bg-slate-800 dark:text-palette-ice font-semibold' };
+            } else if (diffDays === 0) {
+                return { text: '⚠️ 今天截止', badgeClass: 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300 font-bold animate-pulse' };
+            } else {
+                return { text: `🚨 已逾期 ${Math.abs(diffDays)} 天`, badgeClass: 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300 font-bold' };
+            }
+        }
+
+        function renderTodos() {
+            const container = document.getElementById('todoListContainer');
+            const badge = document.getElementById('todoProgressBadge');
+            
+            let filtered = state.todos;
+            if (state.todoFilter === 'active') {
+                filtered = state.todos.filter(t => !t.completed);
+            } else if (state.todoFilter === 'completed') {
+                filtered = state.todos.filter(t => t.completed);
+            }
+            
+            const completedCount = state.todos.filter(t => t.completed).length;
+            const totalCount = state.todos.length;
+            const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+            
+            if (badge) badge.innerText = `進度: ${percent}% (${completedCount}/${totalCount})`;
+            
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">目前沒有符合的待辦事項</div>`;
+                return;
+            }
+            
+            container.innerHTML = filtered.map(todo => {
+                const cd = calculateCountdown(todo.startDate, todo.dueDate, todo.completed);
+                let priorityBadge = '';
+                if (todo.priority === 'high') {
+                    priorityBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-300">高優先</span>';
+                } else if (todo.priority === 'medium') {
+                    priorityBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-palette-peach-light text-palette-taupe-dark dark:bg-slate-800 dark:text-palette-peach">中優先</span>';
+                } else {
+                    priorityBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">低優先</span>';
+                }
+                
+                let dateInfo = '';
+                if (todo.startDate || todo.dueDate) {
+                    dateInfo = `
+                        <div class="flex items-center gap-2 text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                            <span>📅 ${todo.startDate || '無起始日'} ~ ${todo.dueDate || '無截止日'}</span>
+                        </div>
+                    `;
+                }
+                
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 rounded-xl gap-2 hover:border-palette-steel transition">
+                        <div class="flex items-start gap-3 flex-1 min-w-0">
+                            <button onclick="toggleTodo('${todo.id}')" class="mt-0.5 text-lg transition">
+                                ${todo.completed ? '<i class="fa-solid fa-circle-check text-emerald-500"></i>' : '<i class="fa-regular fa-circle text-slate-400 hover:text-palette-steel"></i>'}
+                            </button>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs md:text-sm font-medium ${todo.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(todo.title)}</span>
+                                    ${priorityBadge}
+                                </div>
+                                ${dateInfo}
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
+                            <span class="px-2.5 py-1 rounded-lg text-xs ${cd.badgeClass}">${cd.text}</span>
+                            <button onclick="deleteTodo('${todo.id}')" class="p-1.5 text-slate-400 hover:text-red-500 transition text-xs" title="刪除">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setTodoFilter(filter) {
+            state.todoFilter = filter;
+            ['All', 'Active', 'Completed'].forEach(f => {
+                const btn = document.getElementById(`filter${f}`);
+                if (btn) {
+                    if (f.toLowerCase() === filter) {
+                        btn.className = 'px-3 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 shadow-sm font-bold';
+                    } else {
+                        btn.className = 'px-3 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 font-medium';
+                    }
+                }
+            });
+            renderTodos();
+        }
+
+        function handleAddTodo(e) {
+            if (e) e.preventDefault();
+            const titleInput = document.getElementById('todoInput');
+            const startDateInput = document.getElementById('todoStartDate');
+            const dueDateInput = document.getElementById('todoDueDate');
+            const priorityInput = document.getElementById('todoPriority');
+            
+            const title = titleInput.value.trim();
+            if (!title) return;
+            
+            const newTodo = {
+                id: Date.now().toString(),
+                title: title,
+                completed: false,
+                priority: priorityInput.value,
+                startDate: startDateInput.value || getTodayString(),
+                dueDate: dueDateInput.value || ''
+            };
+            
+            state.todos.unshift(newTodo);
+            localStorage.setItem('dash_todos', JSON.stringify(state.todos));
+            titleInput.value = '';
+            renderTodos();
+            triggerAutoGasSync();
+        }
+
+        function toggleTodo(id) {
+            state.todos = state.todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+            localStorage.setItem('dash_todos', JSON.stringify(state.todos));
+            renderTodos();
+            triggerAutoGasSync();
+        }
+
+        function deleteTodo(id) {
+            state.todos = state.todos.filter(t => t.id !== id);
+            localStorage.setItem('dash_todos', JSON.stringify(state.todos));
+            renderTodos();
+            triggerAutoGasSync();
+        }
+
+        function renderWorkouts() {
+            const container = document.getElementById('workoutContainer');
+            if (!container) return;
+            
+            if (state.workouts.length === 0) {
+                container.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400">目前尚未加入健身項目</div>`;
+                return;
+            }
+            
+            container.innerHTML = state.workouts.map(item => `
+                <div class="bg-palette-ice-light/40 dark:bg-slate-800/60 border border-palette-ice/60 dark:border-slate-700 rounded-xl p-4 flex flex-col justify-between space-y-3">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">${escapeHtml(item.name)}</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(item.note || '')}</p>
+                        </div>
+                        <button onclick="deleteWorkout('${item.id}')" class="text-slate-400 hover:text-red-500 text-xs p-1">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="flex items-center justify-between pt-2 border-t border-palette-ice/40 dark:border-slate-700/50">
+                        <div class="text-xs text-slate-600 dark:text-slate-300">
+                            <span>目標: <strong>${item.sets}</strong> 組 × <strong>${item.reps}</strong></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="decrementWorkoutSet('${item.id}')" class="w-6 h-6 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-bold flex items-center justify-center hover:bg-slate-100 text-slate-600 dark:text-slate-200">-</button>
+                            <span class="text-xs font-bold text-palette-steel-dark dark:text-palette-ice px-1">${item.completedSets || 0} / ${item.sets} 組</span>
+                            <button onclick="incrementWorkoutSet('${item.id}')" class="w-6 h-6 rounded-md bg-palette-steel text-white text-xs font-bold flex items-center justify-center hover:bg-palette-steel-dark">+</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openAddWorkoutModal() {
+            document.getElementById('addWorkoutModal').classList.remove('hidden');
+            document.getElementById('addWorkoutModal').classList.add('flex');
+        }
+
+        function closeAddWorkoutModal() {
+            document.getElementById('addWorkoutModal').classList.add('hidden');
+            document.getElementById('addWorkoutModal').classList.remove('flex');
+        }
+
+        function handleSaveWorkout(e) {
+            e.preventDefault();
+            const name = document.getElementById('workoutNameInput').value.trim();
+            const sets = parseInt(document.getElementById('workoutSetsInput').value) || 3;
+            const reps = document.getElementById('workoutRepsInput').value.trim() || '10次';
+            const note = document.getElementById('workoutNoteInput').value.trim();
+            
+            if (!name) return;
+            
+            const newWorkout = {
+                id: Date.now().toString(),
+                name, sets, reps, note, completedSets: 0
+            };
+            
+            state.workouts.push(newWorkout);
+            localStorage.setItem('dash_workouts', JSON.stringify(state.workouts));
+            renderWorkouts();
+            closeAddWorkoutModal();
+            document.getElementById('workoutNameInput').value = '';
+            document.getElementById('workoutNoteInput').value = '';
+        }
+
+        function deleteWorkout(id) {
+            state.workouts = state.workouts.filter(w => w.id !== id);
+            localStorage.setItem('dash_workouts', JSON.stringify(state.workouts));
+            renderWorkouts();
+        }
+
+        function incrementWorkoutSet(id) {
+            state.workouts = state.workouts.map(w => {
+                if (w.id === id) {
+                    const nextSets = (w.completedSets || 0) + 1;
+                    return { ...w, completedSets: nextSets > w.sets ? w.sets : nextSets };
+                }
+                return w;
+            });
+            localStorage.setItem('dash_workouts', JSON.stringify(state.workouts));
+            renderWorkouts();
+        }
+
+        function decrementWorkoutSet(id) {
+            state.workouts = state.workouts.map(w => {
+                if (w.id === id) {
+                    const nextSets = (w.completedSets || 0) - 1;
+                    return { ...w, completedSets: nextSets < 0 ? 0 : nextSets };
+                }
+                return w;
+            });
+            localStorage.setItem('dash_workouts', JSON.stringify(state.workouts));
+            renderWorkouts();
+        }
+
+        function renderLinks() {
+            const container = document.getElementById('quickLinksContainer');
+            if (!container) return;
+            
+            container.innerHTML = state.links.map(link => `
+                <div class="relative group bg-palette-ice-light/50 dark:bg-slate-800/60 p-3 rounded-xl border border-palette-ice/60 dark:border-slate-700/60 hover:border-palette-steel transition flex items-center justify-between">
+                    <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 min-w-0 flex-1">
+                        <span class="text-base">${link.icon || '🔗'}</span>
+                        <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">${escapeHtml(link.title)}</span>
+                    </a>
+                    <button onclick="deleteLink('${link.id}')" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-500 transition text-xs p-1" title="刪除">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function openAddLinkModal() {
+            document.getElementById('addLinkModal').classList.remove('hidden');
+            document.getElementById('addLinkModal').classList.add('flex');
+        }
+
+        function closeAddLinkModal() {
+            document.getElementById('addLinkModal').classList.add('hidden');
+            document.getElementById('addLinkModal').classList.remove('flex');
+        }
+
+        function handleSaveLink(e) {
+            e.preventDefault();
+            const title = document.getElementById('linkTitleInput').value.trim();
+            let url = document.getElementById('linkUrlInput').value.trim();
+            const icon = document.getElementById('linkIconInput').value.trim() || '🔗';
+            
+            if (!title || !url) return;
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+            }
+            
+            const newLink = { id: Date.now().toString(), title, url, icon };
+            state.links.push(newLink);
+            localStorage.setItem('dash_links', JSON.stringify(state.links));
+            renderLinks();
+            closeAddLinkModal();
+            document.getElementById('linkTitleInput').value = '';
+            document.getElementById('linkUrlInput').value = '';
+            document.getElementById('linkIconInput').value = '';
+        }
+
+        function deleteLink(id) {
+            state.links = state.links.filter(l => l.id !== id);
+            localStorage.setItem('dash_links', JSON.stringify(state.links));
+            renderLinks();
+        }
+
+        function openGasModal() {
+            const urlInput = document.getElementById('gasUrlInput');
+            if (urlInput) urlInput.value = state.gasUrl || '';
+            const modal = document.getElementById('gasModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            hideGasStatusMessage();
+        }
+
+        function closeGasModal() {
+            const modal = document.getElementById('gasModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function saveGasUrl() {
+            const urlInput = document.getElementById('gasUrlInput');
+            const url = urlInput ? urlInput.value.trim() : '';
+            state.gasUrl = url;
+            localStorage.setItem('dash_gas_url', url);
+            updateGasSyncButtonUI();
+            showGasStatusMessage('✅ URL 已儲存！', 'success');
+            setTimeout(() => {
+                closeGasModal();
+            }, 1200);
+        }
+
+        function updateGasSyncButtonUI(statusMsg = null) {
+            const statusText = document.getElementById('gasStatusText');
+            if (!statusText) return;
+            if (statusMsg) {
+                statusText.innerText = statusMsg;
+                return;
+            }
+            if (state.gasUrl) {
+                statusText.innerText = '已啟用自動同步';
+                statusText.classList.add('text-emerald-600', 'dark:text-emerald-400', 'font-semibold');
+            } else {
+                statusText.innerText = '連結 Google 試算表';
+                statusText.classList.remove('text-emerald-600', 'dark:text-emerald-400', 'font-semibold');
+            }
+        }
+
+        function showGasStatusMessage(msg, type) {
+            const el = document.getElementById('gasStatusMessage');
+            if (!el) return;
+            el.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-emerald-100', 'text-emerald-700', 'bg-blue-100', 'text-blue-700');
+            if (type === 'error') el.classList.add('bg-red-100', 'text-red-700');
+            else if (type === 'success') el.classList.add('bg-emerald-100', 'text-emerald-700');
+            else el.classList.add('bg-blue-100', 'text-blue-700');
+            el.innerText = msg;
+        }
+
+        function hideGasStatusMessage() {
+            const el = document.getElementById('gasStatusMessage');
+            if (el) el.classList.add('hidden');
+        }
+
+        async function syncToGas(auto = false) {
+            if (!state.gasUrl) {
+                if (!auto) openGasModal();
+                return;
+            }
+
+            if (!auto) showGasStatusMessage('⏳ 正在同步上傳至試算表...', 'info');
+            else updateGasSyncButtonUI('⏳ 自動上傳同步中...');
+
+            try {
+                const response = await fetch(state.gasUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'sync',
+                        todos: state.todos,
+                        notes: state.notes
+                    })
+                });
+
+                const resData = await response.json();
+                if (resData.status === 'success') {
+                    if (!auto) showGasStatusMessage('✅ ' + (resData.message || '上傳成功！'), 'success');
+                    updateGasSyncButtonUI('✅ 自動同步成功');
+                    setTimeout(() => updateGasSyncButtonUI(), 3000);
+                } else {
+                    if (!auto) showGasStatusMessage('❌ 同步失敗: ' + resData.message, 'error');
+                    updateGasSyncButtonUI('⚠️ 同步失敗');
+                }
+            } catch (err) {
+                console.error('GAS POST Error:', err);
+                if (!auto) showGasStatusMessage('❌ 連線失敗，請檢查 URL 部署權限或網路狀態', 'error');
+                updateGasSyncButtonUI('❌ 連線失敗');
+            }
+        }
+
+        async function syncFromGas(auto = false) {
+            if (!state.gasUrl) {
+                if (!auto) openGasModal();
+                return;
+            }
+
+            if (!auto) showGasStatusMessage('⏳ 正在從試算表下載資料...', 'info');
+            else updateGasSyncButtonUI('⏳ 載入試算表資料...');
+
+            try {
+                const response = await fetch(state.gasUrl);
+                const resData = await response.json();
+
+                if (resData.status === 'success') {
+                    if (Array.isArray(resData.todos)) {
+                        state.todos = resData.todos;
+                        localStorage.setItem('dash_todos', JSON.stringify(state.todos));
+                        renderTodos();
+                    }
+                    if (Array.isArray(resData.notes)) {
+                        state.notes = resData.notes;
+                        localStorage.setItem('dash_notes', JSON.stringify(state.notes));
+                        renderNotes();
+                    }
+                    if (!auto) showGasStatusMessage(`✅ 下載成功！`, 'success');
+                    updateGasSyncButtonUI('✅ 已自動與試算表同步');
+                    setTimeout(() => updateGasSyncButtonUI(), 3000);
+                } else {
+                    if (!auto) showGasStatusMessage('❌ 下載失敗，回傳資料格式有誤', 'error');
+                }
+            } catch (err) {
+                console.error('GAS GET Error:', err);
+                if (!auto) showGasStatusMessage('❌ 連線失敗，請檢查 GAS Web App 是否公開部署', 'error');
+            }
+        }
+
+        let autoSyncTimer = null;
+        function triggerAutoGasSync() {
+            if (!state.gasUrl) return;
+            updateGasSyncButtonUI('⏳ 自動上傳同步中...');
+            if (autoSyncTimer) clearTimeout(autoSyncTimer);
+            autoSyncTimer = setTimeout(() => {
+                syncToGas(true);
+            }, 600);
+        }
+
+        // Expose functions globally
+        window.toggleTheme = toggleTheme;
+        window.fetchWeatherData = fetchWeatherData;
+        window.setPomoMode = setPomoMode;
+        window.togglePomoTimer = togglePomoTimer;
+        window.resetPomoTimer = resetPomoTimer;
+        window.openPomoSettingsModal = openPomoSettingsModal;
+        window.closePomoSettingsModal = closePomoSettingsModal;
+        window.handleSavePomoSettings = handleSavePomoSettings;
+        window.clearTodayPomoLogs = clearTodayPomoLogs;
+        window.playRandomBgmChannel = playRandomBgmChannel;
+        window.changeYtVideo = changeYtVideo;
+        window.loadCustomYtUrl = loadCustomYtUrl;
+        window.openGasModal = openGasModal;
+        window.closeGasModal = closeGasModal;
+        window.saveGasUrl = saveGasUrl;
+        window.syncFromGas = syncFromGas;
+        window.syncToGas = syncToGas;
+        window.setTodoFilter = setTodoFilter;
+        window.handleAddTodo = handleAddTodo;
+        window.toggleTodo = toggleTodo;
+        window.deleteTodo = deleteTodo;
+        window.openAddNoteModal = openAddNoteModal;
+        window.closeAddNoteModal = closeAddNoteModal;
+        window.editNote = editNote;
+        window.handleSaveNote = handleSaveNote;
+        window.deleteNote = deleteNote;
+        window.openAddWorkoutModal = openAddWorkoutModal;
+        window.closeAddWorkoutModal = closeAddWorkoutModal;
+        window.handleSaveWorkout = handleSaveWorkout;
+        window.deleteWorkout = deleteWorkout;
+        window.incrementWorkoutSet = incrementWorkoutSet;
+        window.decrementWorkoutSet = decrementWorkoutSet;
+        window.openAddLinkModal = openAddLinkModal;
+        window.closeAddLinkModal = closeAddLinkModal;
+        window.handleSaveLink = handleSaveLink;
+        window.deleteLink = deleteLink;
+
+        window.onload = function() {
+            applyTheme();
+            updateTaiwanClock();
+            setInterval(updateTaiwanClock, 1000);
+
+            const startDateEl = document.getElementById('todoStartDate');
+            if (startDateEl) startDateEl.value = getTodayString();
+
+            const addTodoForm = document.getElementById('addTodoForm');
+            if (addTodoForm) {
+                addTodoForm.addEventListener('submit', handleAddTodo);
+            }
+
+            fetchWeatherData();
+            renderLinks();
+            setPomoMode('work');
+            renderPomoLogs();
+            renderTodos();
+            renderNotes();
+            renderWorkouts();
+            updateGasSyncButtonUI();
+
+            if (state.gasUrl) {
+                syncFromGas(true);
+            }
+
+            playRandomBgmChannel();
+        };
+    </script>
+</body>
+</html>
